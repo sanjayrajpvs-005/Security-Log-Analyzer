@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Security Log Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="upload-page">
+
+    <div class="upload-container">
+
+        <!-- HEADER -->
+
+        <div class="upload-header">
+
+            <div class="shield">
+                🛡️
+            </div>
+
+            <h1>
+                Security Log Analyzer
+            </h1>
+
+            <p>
+                Analyze security logs and identify
+                suspicious login activity.
+            </p>
+
+        </div>
+
+
+        <!-- ERROR MESSAGE -->
+
+        {% if error %}
+
+        <div class="upload-error">
+
+            <span>⚠️</span>
+
+            <div>
+                <strong>Analysis Error</strong>
+
+                <p>
+                    {{ error }}
+                </p>
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- UPLOAD CARD -->
+
+        <div class="upload-card">
+
+            <div class="upload-icon">
+                📂
+            </div>
+
+            <h2>
+                Upload Security Log
+            </h2>
+
+            <p class="upload-description">
+
+                Select a security log file to analyze
+                login activity, failed attempts,
+                suspicious behaviour and threats.
+
+            </p>
+
+
+            <form action="/analyze"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+
+                <label for="logfile"
+                       class="file-label">
+
+                    Choose Log File
+
+                </label>
+
+
+                <input type="file"
+                       id="logfile"
+                       name="logfile"
+                       accept=".txt,.log"
+                       required>
+
+
+                <div id="file-name"
+                     class="file-name">
+
+                    No file selected
+
+                </div>
+
+
+                <button type="submit"
+                        class="analyze-button">
+
+                    🔍 Analyze Log
+
+                </button>
+
+            </form>
+
+
+            <div class="supported-files">
+
+                <span>Supported:</span>
+
+                <strong>.TXT</strong>
+
+                <strong>.LOG</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- FEATURES -->
+
+        <div class="features">
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    🔐
+                </div>
+
+                <h3>
+                    Login Analysis
+                </h3>
+
+                <p>
+                    Analyze successful and failed
+                    login activity.
+                </p>
+
+            </div>
+
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    🚨
+                </div>
+
+                <h3>
+                    Threat Detection
+                </h3>
+
+                <p>
+                    Detect brute-force and
+                    suspicious activity.
+                </p>
+
+            </div>
+
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    📊
+                </div>
+
+                <h3>
+                    Security Report
+                </h3>
+
+                <p>
+                    Generate a detailed security
+                    analysis report.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- INFO -->
+
+        <div class="security-note">
+
+            <span>🔒</span>
+
+            <p>
+
+                Your uploaded log is analyzed locally
+                by the application and is not stored
+                permanently.
+
+            </p>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="upload-footer">
+
+            Security Log Analyzer
+
+            <span>•</span>
+
+            Automated Security Analysis
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const fileInput =
+    document.getElementById("logfile");
+
+const fileName =
+    document.getElementById("file-name");
+
+
+fileInput.addEventListener("change", function () {
+
+    if (this.files.length > 0) {
+
+        fileName.textContent =
+            "Selected: " + this.files[0].name;
+
+        fileName.classList.add("selected");
+
+    }
+
+    else {
+
+        fileName.textContent =
+            "No file selected";
+
+        fileName.classList.remove("selected");
+
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>

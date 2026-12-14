@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Security Log Analyzer - Report</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div>
+
+            <h1>🛡️ Security Log Analyzer</h1>
+
+            <p>
+                Security Analysis Report
+            </p>
+
+        </div>
+
+        <div class="status">
+            Analysis Complete
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>Total Logins</h3>
+
+            <p>
+                {{ result.total_logins }}
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Successful Logins</h3>
+
+            <p>
+                {{ result.successful_logins }}
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Failed Logins</h3>
+
+            <p>
+                {{ result.failed_logins }}
+            </p>
+
+        </div>
+
+
+        <div class="card risk-card">
+
+            <h3>Risk Level</h3>
+
+            <p>
+                {{ result.risk }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- THREAT SUMMARY -->
+
+    <div class="section">
+
+        <h2>📊 Threat Summary</h2>
+
+        <p class="section-description">
+
+            Overall security threat indicators detected
+            in the uploaded log file.
+
+        </p>
+
+
+        <div class="threat-grid">
+
+            <div class="threat-card high-threat">
+
+                <div class="threat-icon">
+                    🔴
+                </div>
+
+                <h3>High Threat IPs</h3>
+
+                <p>
+                    {{ result.threat_summary.high }}
+                </p>
+
+                <span>
+                    5+ failed attempts
+                </span>
+
+            </div>
+
+
+            <div class="threat-card medium-threat">
+
+                <div class="threat-icon">
+                    🟡
+                </div>
+
+                <h3>Medium Threat IPs</h3>
+
+                <p>
+                    {{ result.threat_summary.medium }}
+                </p>
+
+                <span>
+                    3–4 failed attempts
+                </span>
+
+            </div>
+
+
+            <div class="threat-card low-threat">
+
+                <div class="threat-icon">
+                    🟢
+                </div>
+
+                <h3>Low Threat IPs</h3>
+
+                <p>
+                    {{ result.threat_summary.low }}
+                </p>
+
+                <span>
+                    1–2 failed attempts
+                </span>
+
+            </div>
+
+
+            <div class="threat-card attack-threat">
+
+                <div class="threat-icon">
+                    🚨
+                </div>
+
+                <h3>Brute Force Attacks</h3>
+
+                <p>
+                    {{ result.threat_summary.brute_force }}
+                </p>
+
+                <span>
+                    Detected attacks
+                </span>
+
+            </div>
+
+
+            <div class="threat-card warning-threat">
+
+                <div class="threat-icon">
+                    ⚠️
+                </div>
+
+                <h3>Suspicious Logins</h3>
+
+                <p>
+                    {{ result.threat_summary.suspicious_logins }}
+                </p>
+
+                <span>
+                    Before 5 AM
+                </span>
+
+            </div>
+
+
+            <div class="threat-card invalid-threat">
+
+                <div class="threat-icon">
+                    📋
+                </div>
+
+                <h3>Invalid Logs</h3>
+
+                <p>
+                    {{ result.threat_summary.invalid_logs }}
+                </p>
+
+                <span>
+                    Ignored entries
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SECURITY RECOMMENDATIONS -->
+
+    <div class="section">
+
+        <h2>💡 Security Recommendations</h2>
+
+        <p class="section-description">
+
+            Recommended actions based on the security
+            activity detected in the uploaded log.
+
+        </p>
+
+
+        {% for recommendation in result.recommendations %}
+
+        <div class="recommendation-card">
+
+            <div class="recommendation-icon">
+
+                {{ recommendation.icon }}
+
+            </div>
+
+
+            <div class="recommendation-content">
+
+                <h3>
+
+                    {{ recommendation.title }}
+
+                </h3>
+
+
+                <p>
+
+                    {{ recommendation.message }}
+
+                </p>
+
+
+                {% if recommendation.level == "HIGH" %}
+
+                <span class="recommendation-high">
+
+                    HIGH PRIORITY
+
+                </span>
+
+
+                {% elif recommendation.level == "MEDIUM" %}
+
+                <span class="recommendation-medium">
+
+                    MEDIUM PRIORITY
+
+                </span>
+
+
+                {% else %}
+
+                <span class="recommendation-low">
+
+                    LOW PRIORITY
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- LOGIN STATISTICS -->
+
+    <div class="section">
+
+        <h2>📊 Login Statistics</h2>
+
+        <p class="section-description">
+
+            Comparison between successful and failed login attempts.
+
+        </p>
+
+        <div class="chart-container">
+
+            <canvas id="loginChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- FAILED ATTEMPTS BY IP -->
+
+    <div class="section">
+
+        <h2>🌐 Failed Attempts by IP</h2>
+
+        <p class="section-description">
+
+            Number of failed login attempts recorded
+            from each IP address.
+
+        </p>
+
+        <div class="chart-container">
+
+            <canvas id="ipChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- IP THREAT ANALYSIS -->
+
+    <div class="section">
+
+        <h2>🛡️ IP Threat Analysis</h2>
+
+        <p class="section-description">
+
+            Threat level calculated based on
+            repeated failed login attempts.
+
+        </p>
+
+
+        {% if result.ip_threats %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>IP Address</th>
+
+                        <th>Failed Attempts</th>
+
+                        <th>Threat Level</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in result.ip_threats %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.ip }}
+                        </td>
+
+                        <td>
+                            {{ item.attempts }}
+                        </td>
+
+                        <td>
+
+                            {% if item.threat == "HIGH" %}
+
+                            <span class="danger">
+                                🔴 HIGH
+                            </span>
+
+                            {% elif item.threat == "MEDIUM" %}
+
+                            <span class="warning">
+                                🟡 MEDIUM
+                            </span>
+
+                            {% else %}
+
+                            <span class="safe">
+                                🟢 LOW
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert safe-box">
+
+            ✅ No failed login activity detected.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- DETAILED IP ANALYSIS -->
+
+    <div class="section">
+
+        <h2>🔍 Detailed IP Analysis</h2>
+
+        {% if result.failed_ip %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>IP Address</th>
+
+                        <th>Failed Attempts</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ip, count in result.failed_ip.items() %}
+
+                    <tr>
+
+                        <td>
+                            {{ ip }}
+                        </td>
+
+                        <td>
+                            {{ count }}
+                        </td>
+
+                        <td>
+
+                            {% if count >= 5 %}
+
+                            <span class="danger">
+                                🚨 Suspicious
+                            </span>
+
+                            {% elif count >= 3 %}
+
+                            <span class="warning">
+                                ⚠️ Monitor
+                            </span>
+
+                            {% else %}
+
+                            <span class="safe">
+                                ✅ Normal
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert safe-box">
+
+            ✅ No failed login attempts recorded.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- LOG QUALITY -->
+
+    <div class="section">
+
+        <h2>📋 Log Quality</h2>
+
+        <div class="quality-grid">
+
+            <div class="quality-card">
+
+                <h3>Valid Entries</h3>
+
+                <p class="valid-number">
+                    {{ result.valid_lines }}
+                </p>
+
+            </div>
+
+
+            <div class="quality-card">
+
+                <h3>Invalid Entries</h3>
+
+                <p class="invalid-number">
+                    {{ result.invalid_lines }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        {% if result.invalid_lines > 0 %}
+
+        <div class="alert warning-box">
+
+            ⚠️ {{ result.invalid_lines }}
+            invalid log entries were ignored.
+
+        </div>
+
+        {% else %}
+
+        <div class="alert safe-box">
+
+            ✅ All log entries were processed successfully.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- BRUTE FORCE -->
+
+    <div class="section">
+
+        <h2>🚨 Brute Force Detection</h2>
+
+        {% if result.brute_force %}
+
+            {% for attack in result.brute_force %}
+
+            <div class="alert danger-box">
+
+                <strong>
+                    🚨 Brute Force Attack Detected
+                </strong>
+
+                <p>
+
+                    <strong>IP Address:</strong>
+
+                    {{ attack.ip }}
+
+                </p>
+
+                <p>
+
+                    <strong>Failed Attempts:</strong>
+
+                    {{ attack.attempts }}
+
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+        <div class="alert safe-box">
+
+            ✅ No Brute Force Attack Detected
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- SUSPICIOUS LOGIN -->
+
+    <div class="section">
+
+        <h2>⚠️ Suspicious Login Time</h2>
+
+        {% if result.suspicious_logins %}
+
+            {% for login in result.suspicious_logins %}
+
+            <div class="alert warning-box">
+
+                <p>
+
+                    <strong>User:</strong>
+
+                    {{ login.user }}
+
+                </p>
+
+                <p>
+
+                    <strong>Time:</strong>
+
+                    {{ login.time }}
+
+                </p>
+
+                <p>
+
+                    <strong>IP Address:</strong>
+
+                    {{ login.ip }}
+
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+        <div class="alert safe-box">
+
+            ✅ No Suspicious Login Found
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- OVERALL SECURITY ASSESSMENT -->
+
+    <div class="section">
+
+        <h2>🛡️ Overall Security Assessment</h2>
+
+        {% if result.risk == "HIGH" %}
+
+        <div class="alert danger-box">
+
+            <strong>🔴 HIGH RISK</strong>
+
+            <p>
+
+                Suspicious activity was detected
+                in the uploaded log file.
+
+                Immediate investigation is recommended.
+
+            </p>
+
+        </div>
+
+        {% elif result.risk == "MEDIUM" %}
+
+        <div class="alert warning-box">
+
+            <strong>🟡 MEDIUM RISK</strong>
+
+            <p>
+
+                Multiple failed login attempts were detected.
+
+                The activity should be monitored.
+
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert safe-box">
+
+            <strong>🟢 LOW RISK</strong>
+
+            <p>
+
+                No major suspicious activity was detected
+                in the analyzed log file.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <p>
+            Security Log Analyzer • Automated Security Analysis
+        </p>
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<!-- LOGIN CHART -->
+
+<script>
+
+const loginCtx =
+    document.getElementById("loginChart");
+
+new Chart(loginCtx, {
+
+    type: "pie",
+
+    data: {
+
+        labels: [
+            "Successful Logins",
+            "Failed Logins"
+        ],
+
+        datasets: [{
+
+            data: [
+
+                {{ result.successful_logins }},
+
+                {{ result.failed_logins }}
+
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+                position: "bottom"
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+
+<!-- IP CHART -->
+
+<script>
+
+const ipLabels = [
+
+    {% for ip, count in result.failed_ip.items() %}
+
+        "{{ ip }}",
+
+    {% endfor %}
+
+];
+
+
+const ipValues = [
+
+    {% for ip, count in result.failed_ip.items() %}
+
+        {{ count }},
+
+    {% endfor %}
+
+];
+
+
+const ipCtx =
+    document.getElementById("ipChart");
+
+new Chart(ipCtx, {
+
+    type: "bar",
+
+    data: {
+
+        labels: ipLabels,
+
+        datasets: [{
+
+            label: "Failed Attempts",
+
+            data: ipValues
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        scales: {
+
+            y: {
+
+                beginAtZero: true,
+
+                ticks: {
+                    stepSize: 1
+                }
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+
+</body>
+
+</html>
